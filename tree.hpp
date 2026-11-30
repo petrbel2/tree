@@ -5,8 +5,12 @@ class Tree {
     private:
         Node<T>* root;
     public:
-        void insert(T) {
+        Tree (T value) {
+            
+        }
 
+        void insert(T) {
+            
         }
 
         void del(T) {
