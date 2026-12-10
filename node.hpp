@@ -6,8 +6,8 @@ class Node {
     private:
         T data;
         Node<T>* father;
-        std::unique_ptr<T> son_1;
-        std::unique_ptr<T> son_2;
+        std::unique_ptr<Node<T>> son_1;
+        std::unique_ptr<Node<T>> son_2;
     public:
         Node(Node<T>* father_node, T new_data) 
         : father(father_node), data(new_data), son_1(nullptr), son_2(nullptr) {} 
@@ -16,6 +16,7 @@ class Node {
         void set_data(T new_data) { data = new_data; }
     
         Node<T>* get_father() const { return father; }
+        void set_father(Node<T>* new_father) { father = new_father; }
 
         Node<T>* get_son_1() const { return son_1.get(); }
         Node<T>* get_son_2() const { return son_2.get(); }

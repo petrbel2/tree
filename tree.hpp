@@ -8,6 +8,13 @@ class Tree {
     private:
         std::unique_ptr<Node<T>> root;
 
+        Node<T>* find_min(Node<T>* current) const {
+            while (current && current->get_son_1()) {
+                current = current->get_son_1();
+            }
+            return current;
+        }
+
         void insert_recursive(Node<T>* current, T value) {
             if (value < current->get_data()) {
                 if (!current->get_son_1()) {
@@ -48,6 +55,17 @@ class Tree {
                 }
             }
         }
+
+        bool search_recursive(Node<T>* current, T value) const {
+            if (!current) return false;
+            if (current->get_data() == value) return true;
+            if (value < current->get_data()) {
+                return search_recursive(current->get_son_1(), value);
+            } else {
+                return search_recursive(current->get_son_2(), value);
+            }
+        }
+        
     public:
         Tree(T value) {
             root = std::make_unique<Node<T>>(nullptr, value);
