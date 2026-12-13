@@ -63,7 +63,7 @@ int test_tree() {
         if (!tree.search_if(10)) { throw std::runtime_error("test_tree: search_if failed for root!\n"); }
         good_counter++;
     } catch(const std::runtime_error& error) { std::cout << error.what(); }
-    std::cout<<good_counter<<'\n';
+    
     try {
         Tree<int> tree(10);
         tree.insert(5);
@@ -73,7 +73,7 @@ int test_tree() {
         }
         good_counter++;
     } catch(const std::runtime_error& error) { std::cout << error.what(); }
-    std::cout<<good_counter<<'\n';
+    
     try {
         Tree<int> tree(10);
         tree.insert(5);
@@ -81,7 +81,7 @@ int test_tree() {
         if (tree.search_if(5)) { throw std::runtime_error("test_tree: del leaf failed!\n"); }
         good_counter++;
     } catch(const std::runtime_error& error) { std::cout << error.what(); }
-    std::cout<<good_counter<<'\n';
+    
     try {
         Tree<int> tree(10);
         tree.insert(5);
@@ -90,7 +90,7 @@ int test_tree() {
         if (tree.search_if(5) || !tree.search_if(3)) { throw std::runtime_error("test_tree: del one child failed!\n"); }
         good_counter++;
     } catch(const std::runtime_error& error) { std::cout << error.what(); }
-    std::cout<<good_counter<<'\n';
+
     try {
         Tree<int> tree(10);
         tree.insert(5);
@@ -99,7 +99,7 @@ int test_tree() {
         if (sum != 30) { throw std::runtime_error("test_tree: reduce failed!\n"); }
         good_counter++;
     } catch(const std::runtime_error& error) { std::cout << error.what(); }
-    std::cout<<good_counter<<'\n';
+    
     try {
         Tree<int> tree(10);
         tree.insert(5);
@@ -109,7 +109,7 @@ int test_tree() {
         }
         good_counter++;
     } catch(const std::runtime_error& error) { std::cout << error.what(); }
-    std::cout<<good_counter<<'\n';
+    
     try {
         Tree<int> tree(10);
         tree.insert(5);
@@ -120,7 +120,7 @@ int test_tree() {
         }
         good_counter++;
     } catch(const std::runtime_error& error) { std::cout << error.what(); }
-    std::cout<<good_counter<<'\n';
+    
     try {
         Tree<int> tree(1);
         tree.insert(2);
@@ -140,7 +140,7 @@ int test_tree() {
         }
         good_counter++;
     } catch(const std::runtime_error& error) { std::cout << error.what(); }
-    std::cout<<good_counter<<'\n';
+    
     try {
         Tree<int> tree(10);
         tree.insert(5);
@@ -153,7 +153,7 @@ int test_tree() {
         }
         good_counter++;
     } catch(const std::runtime_error& error) { std::cout << error.what(); }
-    std::cout<<good_counter<<'\n';
+    
     try {
         Tree<int> tree(10);
         tree.insert(5);
@@ -166,7 +166,7 @@ int test_tree() {
         }
         good_counter++;
     } catch(const std::runtime_error& error) { std::cout << error.what(); }
-    std::cout<<good_counter<<'\n';
+    
     try {
         Tree<int> tree(10);
         tree.insert(5);
@@ -183,7 +183,7 @@ int test_tree() {
         }
         good_counter++;
     } catch(const std::runtime_error& error) { std::cout << error.what(); }
-    std::cout<<good_counter<<'\n';
+
     try {
         Tree<int> tree(10);
         tree.insert(5);
@@ -198,7 +198,7 @@ int test_tree() {
         }
         good_counter++;
     } catch(const std::runtime_error& error) { std::cout << error.what(); }
-    std::cout<<good_counter<<'\n';
+    
     try {
         Tree<int> tree(10);
         tree.insert(5);

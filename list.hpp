@@ -64,6 +64,11 @@ public:
     }
 
     void Prepend(data_type new_data) {
+        if (length == 0) {
+            data = new ListNode<data_type>{new_data, nullptr};
+            length = 1;
+            return;
+        }
         ListNode<data_type>* new_head = nullptr;
         new_head = new ListNode<data_type>{new_data, data};
         data = new_head;
@@ -71,6 +76,11 @@ public:
     }
 
     void Append(data_type new_data) {
+        if (length == 0) {
+            data = new ListNode<data_type>{new_data, nullptr};
+            length = 1;
+            return;
+        }
         ListNode<data_type>* current = data;
         ListNode<data_type>* new_end = nullptr;
         new_end = new ListNode<data_type>{new_data, NULL};
@@ -82,6 +92,11 @@ public:
     }
 
     void InsertAt(data_type new_elem, int position) {
+        if (length == 0) {
+            data = new ListNode<data_type>{new_elem, nullptr};
+            length = 1;
+            return;
+        }
         ListNode<data_type>* current = data;
         ListNode<data_type>* new_node = nullptr;
         for (int i = 0; i < position - 1; i++) {

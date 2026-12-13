@@ -170,17 +170,13 @@ class Tree {
             T result = initial;
             if (!root) return result;
             Queue<Node<T>*> q;
-            std::cout<<"bruh";
             q.Append(root.get());
-            std::cout<<"initial success";
             while (q.GetLength() != 0) {
                 Node<T>* current = q.Pop();
-                std::cout<<"nigga";
                 result = func(result, current->get_data());
                 if (current->get_son_1()) q.Append(current->get_son_1());
                 if (current->get_son_2()) q.Append(current->get_son_2());
             }
-            std::cout<<"lol";
             return result;
         }
 
