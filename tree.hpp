@@ -2,9 +2,9 @@
 #include "node.hpp"
 #include <queue>
 #include <iostream>
-#include <vector>
 #include <string>
 #include <sstream>
+#include "seq.hpp"
 
 enum class Traversal {
     InOrder,  
