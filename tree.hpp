@@ -4,7 +4,7 @@
 #include <iostream>
 #include <string>
 #include <sstream>
-#include "seq.hpp"
+#include "dynamic_sequence.hpp"
 
 enum class Traversal {
     InOrder,  
@@ -76,17 +76,17 @@ class Tree {
             }
         }
 
-        void collect_inorder(Node<T>* current, std::vector<T>& elements) const {
+        void collect_inorder(Node<T>* current, MutDynamicSequence<T>& elements) const {
             if (!current) return;
             collect_inorder(current->get_son_1(), elements);
-            elements.push_back(current->get_data());
+            elements.Append(current->get_data());
             collect_inorder(current->get_son_2(), elements);
         }
 
-        std::unique_ptr<Node<T>> build_balanced(const std::vector<T>& elements, int start, int end, Node<T>* father) {
+        std::unique_ptr<Node<T>> build_balanced(MutDynamicSequence<T>& elements, int start, int end, Node<T>* father) {
             if (start > end) return nullptr;
             int mid = start + (end - start) / 2;
-            auto node = std::make_unique<Node<T>>(father, elements[mid]);
+            auto node = std::make_unique<Node<T>>(father, elements.Get(mid));
             
             node->set_son_1(build_balanced(elements, start, mid - 1, node.get()));
             node->set_son_2(build_balanced(elements, mid + 1, end, node.get()));
@@ -210,10 +210,10 @@ class Tree {
 
         void balance() {
             if (!root) return;
-            std::vector<T> elements;
+            MutDynamicSequence<T> elements;
             collect_inorder(root.get(), elements);
             root.reset();
-            root = build_balanced(elements, 0, elements.size() - 1, nullptr);
+            root = build_balanced(elements, 0, elements.GetLength() - 1, nullptr);
         }
 
         std::string to_string(Traversal type) const {

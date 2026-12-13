@@ -3,11 +3,6 @@
 #include <iostream>
 
 
-//int main() {
-//    std::cout<<test_node();
-//    std::cout<<test_tree();
-//} 
-
 static void clear_input_buffer(void) {
     int c;
     while ((c = getchar()) != '\n' && c != EOF);
@@ -58,10 +53,9 @@ void use_tree() {
     std::cout << " [4] Map (multiply all by 2)\n";
     std::cout << " [5] Where (keep only even numbers)\n";
     std::cout << " [6] Reduce (sum all elements)\n";
-    //std::cout << " [7] Print tree (level order)\n";
-    std::cout << " [8] Balance tree\n";
-    std::cout << " [9] Save to string (by traversal)\n";
-    std::cout << " [10] Search subtree\n";
+    std::cout << " [7] Balance tree\n";
+    std::cout << " [8] Save to string (by traversal)\n";
+    std::cout << " [9] Search subtree\n";
     std::cout << " [0] Exit\n";
     std::cout << "----------------------------\n";
     
@@ -133,17 +127,7 @@ void use_tree() {
                 }
                 break;
                 
-            //case 7:
-            //    {
-                    // Используем reduce для простой печати элементов через пробел
-            //        std::string printed = tree->reduce([](std::string acc, int val) { 
-            //            return acc + std::to_string(val) + " "; 
-            //        }, std::string("Tree elements: "));
-             //       std::cout << printed << "\n";
-            //    }
-            //    break;
-                
-            case 8:
+            case 7:
                 try {
                     tree->balance();
                     std::cout << "Tree balanced successfully.\n";
@@ -152,7 +136,7 @@ void use_tree() {
                 }
                 break;
                 
-            case 9:
+            case 8:
                 try {
                     Traversal trav = choose_traversal();
                     std::string result = tree->to_string(trav);
@@ -162,7 +146,7 @@ void use_tree() {
                 }
                 break;
                 
-            case 10:
+            case 9:
                 try {
                     int subtree_size;
                     std::cout << "Enter subtree size: ";
@@ -228,6 +212,7 @@ int main() {
     
     if (choosing == 1) {
         std::cout << "Running tests...\n";
+        std::cout << "DynamicSequence tests passed: " << test_array() << "/5\n";
         std::cout << "Node tests passed: " << test_node() << "/5\n";
         std::cout << "Tree tests passed: " << test_tree() << "/13\n";
         speed_on_volumes(10000);

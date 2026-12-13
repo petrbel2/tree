@@ -1,5 +1,6 @@
 #include "tests.hpp"
 #include "tree.hpp"
+#include "dynamic_sequence.hpp"
 #include <iostream>
 #include <ctime>
 
@@ -224,4 +225,45 @@ void speed_on_volumes(int iter) {
     }
     clock_t duration = clock() - before;
     std::cout<<"Tree: "<<(float)duration / CLOCKS_PER_SEC<<" seconds for "<<iter<<" repeats insert - search - del\n";
+}
+
+int test_array() {
+    int arr[3] = {1, 2, 3};
+    MutDynamicSequence<int> bro(arr, 3);
+    int good_counter = 0;
+    int result;
+    try {
+        result = bro.GetLength();
+        if (result != 3) {throw std::runtime_error("Incorrect GetLength result in test_array!\n");}
+        good_counter++;
+    }
+    catch(const std::runtime_error& error) {std::cout<<error.what();}
+    bro.Prepend(7);
+    try {
+        result = bro.Get(0);
+        if (result != 7) {throw std::runtime_error("Incorrect Prepend result in test_array!\n");}
+        good_counter++;
+    }
+    catch(const std::runtime_error& error) {std::cout<<error.what();}
+    bro.Append(8);
+    try {
+        result = bro.Get(4);
+        if (result != 8) {throw std::runtime_error("Incorrect Append result in test_array!\n");}
+        good_counter++;
+    }
+    catch(const std::runtime_error& error) {std::cout<<error.what();}
+    bro.InsertAt(9, 3);
+    try {
+        result = bro.Get(3);
+        if (result != 9) {throw std::runtime_error("Incorrect InsertAt result in test_array!\n");}
+        good_counter++;
+    }
+    catch(const std::runtime_error& error) {std::cout<<error.what();}
+    MutDynamicSequence<int> subArray = *(static_cast<MutDynamicSequence<int>*>(bro.GetSubList(2, 4)));
+    try {
+        if (subArray.Get(0) != 2 or subArray.Get(1) != 9) {throw std::runtime_error("Incorrect GetSubList result in test_array!\n");}
+        good_counter++;
+    }
+    catch(const std::runtime_error& error) {std::cout<<error.what();}
+    return good_counter;
 }
