@@ -212,7 +212,7 @@ int main() {
     
     if (choosing == 1) {
         std::cout << "Running tests...\n";
-        test_Queue();
+        std::cout << "Queue tests passed: " << test_Queue() << "/3\n";
         std::cout << "DynamicSequence tests passed: " << test_array() << "/5\n";
         std::cout << "Node tests passed: " << test_node() << "/5\n";
         std::cout << "Tree tests passed: " << test_tree() << "/13\n";

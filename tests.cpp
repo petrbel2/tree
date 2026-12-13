@@ -268,29 +268,31 @@ int test_array() {
     return good_counter;
 }
 
-void test_Queue() {
-    std::cout<<"Testing Queue\n";
+int test_Queue() {
     int arr[3] = {1, 2, 3};
     Queue<int> bro(arr, 3);
-    if (bro.GetLength() == 3) {
-        std::cout<<"Length returned correctly\n";
+    int good_counter = 0;
+    int result;
+    try {
+        result = bro.GetLength();
+        if (result != 3) {throw std::runtime_error("Incorrect GetLength in test_Queue!\n");}
+        good_counter++;
     }
-    else {
-        std::cout<<"Length request failture\n";
-    }
+    catch(const std::runtime_error& error) {std::cout<<error.what();}
     bro.Append(8);
-    if (bro.Pop() == 1) {
-        std::cout<<"Pop works correctly\n";
+    try {
+        result = bro.Pop();
+        if (result != 1) {throw std::runtime_error("Incorrect Pop in test_Queue!\n");}
+        good_counter++;
     }
-    else {
-        std::cout<<"Pop failture\n";
-    }
+    catch(const std::runtime_error& error) {std::cout<<error.what();}
     bro.Pop();
     bro.Pop();
-    if (bro.Pop() == 8) {
-        std::cout<<"Append works correctly\n";
+        try {
+        result = bro.Pop();
+        if (result != 8) {throw std::runtime_error("Incorrect Append in test_Queue!\n");}
+        good_counter++;
     }
-    else {
-        std::cout<<"Append failture\n";
-    }
+    catch(const std::runtime_error& error) {std::cout<<error.what();}
+    return good_counter;
 }
