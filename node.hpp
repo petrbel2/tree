@@ -11,7 +11,6 @@ class Node {
     public:
         Node(Node<T>* father_node, T new_data) 
         : father(father_node), data(new_data), son_1(nullptr), son_2(nullptr) {} 
-        
         T get_data() const { return data; }
         void set_data(T new_data) { data = new_data; }
     

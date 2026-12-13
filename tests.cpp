@@ -1,6 +1,7 @@
 #include "tests.hpp"
 #include "tree.hpp"
 #include <iostream>
+#include <ctime>
 
 int test_node() {
     Node<int> new_node(nullptr, 10);
@@ -119,5 +120,108 @@ int test_tree() {
         good_counter++;
     } catch(const std::runtime_error& error) { std::cout << error.what(); }
 
+    try {
+        Tree<int> tree(1);
+        tree.insert(2);
+        tree.insert(3);
+        tree.insert(4);
+        tree.insert(5);
+        tree.balance();
+        
+        if (!tree.search_if(1) || !tree.search_if(2) || !tree.search_if(3) || 
+            !tree.search_if(4) || !tree.search_if(5)) {
+            throw std::runtime_error("test_tree: balance lost elements!\n");
+        }
+        
+        std::string preorder = tree.to_string(Traversal::PreOrder);
+        if (preorder.find("3 ") != 0) {
+            throw std::runtime_error("test_tree: balance did not create balanced tree!\n");
+        }
+        good_counter++;
+    } catch(const std::runtime_error& error) { std::cout << error.what(); }
+
+    try {
+        Tree<int> tree(10);
+        tree.insert(5);
+        tree.insert(15);
+        
+        std::string result = tree.to_string(Traversal::PreOrder);
+        if (result.find("10 ") != 0 || result.find("5 ") == std::string::npos || 
+            result.find("15 ") == std::string::npos) {
+            throw std::runtime_error("test_tree: to_string PreOrder incorrect!\n");
+        }
+        good_counter++;
+    } catch(const std::runtime_error& error) { std::cout << error.what(); }
+
+    try {
+        Tree<int> tree(10);
+        tree.insert(5);
+        tree.insert(15);
+        
+        std::string result = tree.to_string(Traversal::InOrder);
+        if (result.find("5 ") == std::string::npos || result.find("10 ") == std::string::npos || 
+            result.find("15 ") == std::string::npos) {
+            throw std::runtime_error("test_tree: to_string InOrder incorrect!\n");
+        }
+        good_counter++;
+    } catch(const std::runtime_error& error) { std::cout << error.what(); }
+
+    try {
+        Tree<int> tree(10);
+        tree.insert(5);
+        tree.insert(15);
+        tree.insert(3);
+        tree.insert(7);
+        
+        Tree<int> sub_tree(5);
+        sub_tree.insert(3);
+        sub_tree.insert(7);
+        
+        if (!tree.contains_subtree(sub_tree)) {
+            throw std::runtime_error("test_tree: contains_subtree failed to find existing subtree!\n");
+        }
+        good_counter++;
+    } catch(const std::runtime_error& error) { std::cout << error.what(); }
+
+    try {
+        Tree<int> tree(10);
+        tree.insert(5);
+        tree.insert(15);
+        
+        Tree<int> sub_tree(5);
+        sub_tree.insert(3);
+        sub_tree.insert(99);
+        
+        if (tree.contains_subtree(sub_tree)) {
+            throw std::runtime_error("test_tree: contains_subtree found non-existing subtree!\n");
+        }
+        good_counter++;
+    } catch(const std::runtime_error& error) { std::cout << error.what(); }
+
+    try {
+        Tree<int> tree(10);
+        tree.insert(5);
+        
+        Tree<int> empty_tree(0);
+        empty_tree.del(0);
+        
+        if (!tree.contains_subtree(empty_tree)) {
+            throw std::runtime_error("test_tree: empty subtree should always be contained!\n");
+        }
+        good_counter++;
+    } catch(const std::runtime_error& error) { std::cout << error.what(); }
+
     return good_counter;
+}
+
+void speed_on_volumes(int iter) {
+    clock_t before = clock();
+    for (int i = 0; i < iter; i++) {
+        Tree<int> time_tree(5);
+        time_tree.insert(10);
+        time_tree.search_if(10);
+        time_tree.del(10);
+    }
+    clock_t duration = clock() - before;
+    std::cout<<"Tree: "<<(float)duration / CLOCKS_PER_SEC<<" seconds for "<<iter<<" repeats insert - search - del\n";
 }

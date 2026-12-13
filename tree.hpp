@@ -2,6 +2,16 @@
 #include "node.hpp"
 #include <queue>
 #include <iostream>
+#include <vector>
+#include <string>
+#include <sstream>
+
+enum class Traversal {
+    InOrder,  
+    PreOrder,  
+    PostOrder, 
+    LevelOrder 
+};
 
 template <typename T>
 class Tree {
@@ -65,7 +75,52 @@ class Tree {
                 return search_recursive(current->get_son_2(), value);
             }
         }
-        
+
+        void collect_inorder(Node<T>* current, std::vector<T>& elements) const {
+            if (!current) return;
+            collect_inorder(current->get_son_1(), elements);
+            elements.push_back(current->get_data());
+            collect_inorder(current->get_son_2(), elements);
+        }
+
+        std::unique_ptr<Node<T>> build_balanced(const std::vector<T>& elements, int start, int end, Node<T>* father) {
+            if (start > end) return nullptr;
+            int mid = start + (end - start) / 2;
+            auto node = std::make_unique<Node<T>>(father, elements[mid]);
+            
+            node->set_son_1(build_balanced(elements, start, mid - 1, node.get()));
+            node->set_son_2(build_balanced(elements, mid + 1, end, node.get()));
+            
+            return node;
+        }
+
+        void to_string_recursive(Node<T>* current, Traversal type, std::ostringstream& oss) const {
+            if (!current) {
+                oss << "# ";
+                return;
+            }
+            if (type == Traversal::PreOrder) oss << current->get_data() << " ";
+            to_string_recursive(current->get_son_1(), type, oss);
+            if (type == Traversal::InOrder) oss << current->get_data() << " ";
+            to_string_recursive(current->get_son_2(), type, oss);
+            if (type == Traversal::PostOrder) oss << current->get_data() << " ";
+        }
+
+        bool is_identical(Node<T>* n1, Node<T>* n2) const {
+            if (!n1 && !n2) return true;
+            if (!n1 || !n2) return false;
+            return (n1->get_data() == n2->get_data()) &&
+                is_identical(n1->get_son_1(), n2->get_son_1()) &&
+                is_identical(n1->get_son_2(), n2->get_son_2());
+        }
+
+        bool is_subtree(Node<T>* main, Node<T>* sub) const {
+            if (!sub) return true;
+            if (!main) return false;
+            if (is_identical(main, sub)) return true;
+            return is_subtree(main->get_son_1(), sub) || is_subtree(main->get_son_2(), sub);
+        }
+
     public:
         Tree(T value) {
             root = std::make_unique<Node<T>>(nullptr, value);
@@ -151,5 +206,42 @@ class Tree {
                 if (current->get_son_2()) q.push(current->get_son_2());
             }
             return new_tree;
+        }
+
+        void balance() {
+            if (!root) return;
+            std::vector<T> elements;
+            collect_inorder(root.get(), elements);
+            root.reset();
+            root = build_balanced(elements, 0, elements.size() - 1, nullptr);
+        }
+
+        std::string to_string(Traversal type) const {
+            std::ostringstream oss;
+            if (type == Traversal::LevelOrder) {
+                if (!root) return "# ";
+                std::queue<Node<T>*> q;
+                q.push(root.get());
+                while (!q.empty()) {
+                    Node<T>* current = q.front();
+                    q.pop();
+                    if (current) {
+                        oss << current->get_data() << " ";
+                        q.push(current->get_son_1());
+                        q.push(current->get_son_2());
+                    } else {
+                        oss << "# ";
+                    }
+                }
+            } else {
+                to_string_recursive(root.get(), type, oss);
+            }
+            return oss.str();
+        }
+
+        bool contains_subtree(const Tree<T>& sub) const {
+            if (!sub.root) return true;
+            if (!root) return false;
+            return is_subtree(root.get(), sub.root.get());
         }
 }; 
