@@ -1,10 +1,10 @@
 #pragma once
 #include "node.hpp"
-#include <queue>
 #include <iostream>
 #include <string>
 #include <sstream>
 #include "dynamic_sequence.hpp"
+#include "queue.hpp"
 
 enum class Traversal {
     InOrder,  
@@ -146,12 +146,11 @@ class Tree {
         std::unique_ptr<Tree<T>> map(Func func) const {
             if (!root) return nullptr;
             std::unique_ptr<Tree<T>> new_tree = nullptr;
-            std::queue<Node<T>*> q;
-            q.push(root.get());
+            Queue<Node<T>*> q;
+            q.Append(root.get());
             
-            while (!q.empty()) {
-                Node<T>* current = q.front();
-                q.pop();
+            while (q.GetLength() != 0) {
+                Node<T>* current = q.Pop();
                 
                 T mapped_value = func(current->get_data());
                 if (!new_tree) {
@@ -160,8 +159,8 @@ class Tree {
                     new_tree->insert(mapped_value);
                 }
                 
-                if (current->get_son_1()) q.push(current->get_son_1());
-                if (current->get_son_2()) q.push(current->get_son_2());
+                if (current->get_son_1()) q.Append(current->get_son_1());
+                if (current->get_son_2()) q.Append(current->get_son_2());
             }
             return new_tree;
         }
@@ -170,16 +169,18 @@ class Tree {
         T reduce(Func func, T initial) const {
             T result = initial;
             if (!root) return result;
-            std::queue<Node<T>*> q;
-            q.push(root.get());
-            
-            while (!q.empty()) {
-                Node<T>* current = q.front();
-                q.pop();
+            Queue<Node<T>*> q;
+            std::cout<<"bruh";
+            q.Append(root.get());
+            std::cout<<"initial success";
+            while (q.GetLength() != 0) {
+                Node<T>* current = q.Pop();
+                std::cout<<"nigga";
                 result = func(result, current->get_data());
-                if (current->get_son_1()) q.push(current->get_son_1());
-                if (current->get_son_2()) q.push(current->get_son_2());
+                if (current->get_son_1()) q.Append(current->get_son_1());
+                if (current->get_son_2()) q.Append(current->get_son_2());
             }
+            std::cout<<"lol";
             return result;
         }
 
@@ -187,12 +188,11 @@ class Tree {
         std::unique_ptr<Tree<T>> where(Func predicate) const {
             if (!root) return nullptr;
             std::unique_ptr<Tree<T>> new_tree = nullptr;
-            std::queue<Node<T>*> q;
-            q.push(root.get());
+            Queue<Node<T>*> q;
+            q.Append(root.get());
             
-            while (!q.empty()) {
-                Node<T>* current = q.front();
-                q.pop();
+            while (q.GetLength() != 0) {
+                Node<T>* current = q.Pop();
                 
                 if (predicate(current->get_data())) {
                     if (!new_tree) {
@@ -202,8 +202,8 @@ class Tree {
                     }
                 }
                 
-                if (current->get_son_1()) q.push(current->get_son_1());
-                if (current->get_son_2()) q.push(current->get_son_2());
+                if (current->get_son_1()) q.Append(current->get_son_1());
+                if (current->get_son_2()) q.Append(current->get_son_2());
             }
             return new_tree;
         }
@@ -220,15 +220,15 @@ class Tree {
             std::ostringstream oss;
             if (type == Traversal::LevelOrder) {
                 if (!root) return "# ";
-                std::queue<Node<T>*> q;
-                q.push(root.get());
-                while (!q.empty()) {
-                    Node<T>* current = q.front();
-                    q.pop();
+                Queue<Node<T>*> q;
+                q.Append(root.get());
+                
+                while (q.GetLength() != 0) {
+                    Node<T>* current = q.Pop();
                     if (current) {
                         oss << current->get_data() << " ";
-                        q.push(current->get_son_1());
-                        q.push(current->get_son_2());
+                        q.Append(current->get_son_1());
+                        q.Append(current->get_son_2());
                     } else {
                         oss << "# ";
                     }
