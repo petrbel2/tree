@@ -3,6 +3,8 @@
 #include <memory>
 #include <string>
 #include <sstream>
+#include <optional>
+#include <functional>
 #include "dynamic_sequence.hpp"
 #include "queue.hpp"
 
@@ -15,7 +17,7 @@ enum class Traversal {
 
 template <typename T>
 class Tree {
-    friend class TreeSerializer;
+    //friend class TreeSerializer;
     private:
         template <typename t>
         class Node {
@@ -130,6 +132,42 @@ class Tree {
             return is_subtree(main->get_left_son(), sub) || is_subtree(main->get_right_son(), sub);
         }
 
+        void traverse_recursive(Node<T>* current, Traversal type, std::function<void(std::optional<T>)>& visitor) const {
+            if (!current) {
+                std::cout<<" 2 ";
+                visitor(std::nullopt);
+                return;
+            }
+            if (type == Traversal::PreOrder) visitor(current->get_data());
+            traverse_recursive(current->get_left_son(), type, visitor);
+            if (type == Traversal::InOrder) visitor(current->get_data());
+            traverse_recursive(current->get_right_son(), type, visitor);
+            if (type == Traversal::PostOrder) visitor(current->get_data());
+        }
+/*
+        void traverse_recursive(Node<T>* current, Traversal type, std::function<void(std::optional<T>)>& visitor) const {
+            //if (!current) {
+              //  std::cout<<" 2 ";
+                //visitor(std::nullopt);
+                //return;
+            //}
+            if (type == Traversal::PreOrder) visitor(current->get_data());
+            if (current->get_left_son_ptr() == nullptr) {
+                visitor(std::nullopt);
+            }
+            else {
+                traverse_recursive(current->get_left_son(), type, visitor);
+            }
+            if (type == Traversal::InOrder) visitor(current->get_data());
+            if (current->get_right_son_ptr() == nullptr) {
+                visitor(std::nullopt);
+            }
+            else {
+                traverse_recursive(current->get_right_son(), type, visitor);
+            }
+            if (type == Traversal::PostOrder) visitor(current->get_data());
+        }
+        */
     public:
         Tree(T value) {
             root = std::make_unique<Node<T>>(nullptr, value);
@@ -209,7 +247,7 @@ class Tree {
             }
             return new_tree;
         }
-
+/*
         std::string to_string(Traversal type) const {
             std::ostringstream oss;
             if (type == Traversal::LevelOrder) {
@@ -231,21 +269,46 @@ class Tree {
                 to_string_recursive(root.get(), type, oss);
             }
             return oss.str();
-        }
+        }*/
 
         bool contains_subtree(const Tree<T>& sub) const {
             if (!sub.root) return true;
             if (!root) return false;
             return is_subtree(root.get(), sub.root.get());
         }
-}; 
 
+        void traverse(Traversal type, std::function<void(std::optional<T>)> visitor) const {
+            if (type == Traversal::LevelOrder) {
+                if (!root) {
+                    visitor(std::nullopt);
+                    return;
+                }
+                Queue<Node<T>*> q;
+                q.Append(root.get());
+                
+                while (q.GetLength() != 0) {
+                    Node<T>* current = q.Pop();
+                    if (current) {
+                        visitor(current->get_data());
+                        q.Append(current->get_left_son());
+                        q.Append(current->get_right_son());
+                    } else {
+                        visitor(std::nullopt);
+                    }
+                }
+            } else {
+                std::cout<<" 1 ";
+                traverse_recursive(root.get(), type, visitor);
+            }
+        }
+}; 
+/*
 template <typename U>
 class TreeSerializer {
     private:
-        Tree*<U> tree;
+        Tree<U>* tree;
     public:
-        TreeSerializer(Tree*<U> tree): tree(tree) {}
+        TreeSerializer(Tree<U>* tree): tree(tree) {}
 
         std::string to_string(Traversal type) const {
             std::ostringstream oss;
@@ -269,4 +332,28 @@ class TreeSerializer {
             }
             return oss.str();
         }
+};
+*/
+template <typename U>
+class TreeSerializer {
+private:
+    const Tree<U>* tree; // const, так как сериализация не должна модифицировать дерево
+
+public:
+    explicit TreeSerializer(const Tree<U>* tree) : tree(tree) {}
+
+    std::string to_string(Traversal type) const {
+        if (!tree) return "";
+        
+        std::ostringstream oss;
+        tree->traverse(type, [&oss](std::optional<U> value) {
+            if (value.has_value()) {
+                oss << value.value() << " ";
+            } else {
+                oss << "# ";
+            }
+        });
+        
+        return oss.str();
+    }
 };

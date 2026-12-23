@@ -125,7 +125,7 @@ void use_tree() {
                     std::cout << "Error: " << e.what() << "\n";
                 }
                 break;
-                
+                /*
             case 7:
                 try {
                     Traversal trav = choose_traversal();
@@ -135,7 +135,7 @@ void use_tree() {
                     std::cout << "Error: " << e.what() << "\n";
                 }
                 break;
-                
+                */
             case 8:
                 try {
                     int subtree_size;
@@ -224,7 +224,9 @@ int main() {
 
 int main() {
     Tree<int>* tree = new Tree<int>(5);
+    tree->insert(6);
+    tree->insert(4);
     TreeSerializer<int> test_one(tree);
-    Traversal InOrder;
-    test_one.to_string(InOrder);
+    Traversal LevelOrder;
+    std::cout<<test_one.to_string(LevelOrder);
 }

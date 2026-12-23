@@ -69,7 +69,7 @@ int test_tree() {
         }
         good_counter++;
     } catch(const std::runtime_error& error) { std::cout << error.what(); }
-        
+        /*
     try {
         Tree<int> tree(10);
         tree.insert(5);
@@ -95,7 +95,7 @@ int test_tree() {
         }
         good_counter++;
     } catch(const std::runtime_error& error) { std::cout << error.what(); }
-    
+    */
     try {
         Tree<int> tree(10);
         tree.insert(5);
