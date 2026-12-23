@@ -69,13 +69,13 @@ int test_tree() {
         }
         good_counter++;
     } catch(const std::runtime_error& error) { std::cout << error.what(); }
-        /*
+        
     try {
         Tree<int> tree(10);
         tree.insert(5);
         tree.insert(15);
-        
-        std::string result = tree.to_string(Traversal::PreOrder);
+        TreeSerializer ser(&tree);
+        std::string result = ser.to_string(Traversal::PreOrder);
         if (result.find("10 ") != 0 || result.find("5 ") == std::string::npos || 
             result.find("15 ") == std::string::npos) {
             throw std::runtime_error("test_tree: to_string PreOrder incorrect!\n");
@@ -87,15 +87,15 @@ int test_tree() {
         Tree<int> tree(10);
         tree.insert(5);
         tree.insert(15);
-        
-        std::string result = tree.to_string(Traversal::InOrder);
+        TreeSerializer ser(&tree);
+        std::string result = ser.to_string(Traversal::InOrder);
         if (result.find("5 ") == std::string::npos || result.find("10 ") == std::string::npos || 
             result.find("15 ") == std::string::npos) {
             throw std::runtime_error("test_tree: to_string InOrder incorrect!\n");
         }
         good_counter++;
     } catch(const std::runtime_error& error) { std::cout << error.what(); }
-    */
+    
     try {
         Tree<int> tree(10);
         tree.insert(5);

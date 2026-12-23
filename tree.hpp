@@ -17,7 +17,6 @@ enum class Traversal {
 
 template <typename T>
 class Tree {
-    //friend class TreeSerializer;
     private:
         template <typename t>
         class Node {
@@ -134,7 +133,6 @@ class Tree {
 
         void traverse_recursive(Node<T>* current, Traversal type, std::function<void(std::optional<T>)>& visitor) const {
             if (!current) {
-                std::cout<<" 2 ";
                 visitor(std::nullopt);
                 return;
             }
@@ -144,30 +142,7 @@ class Tree {
             traverse_recursive(current->get_right_son(), type, visitor);
             if (type == Traversal::PostOrder) visitor(current->get_data());
         }
-/*
-        void traverse_recursive(Node<T>* current, Traversal type, std::function<void(std::optional<T>)>& visitor) const {
-            //if (!current) {
-              //  std::cout<<" 2 ";
-                //visitor(std::nullopt);
-                //return;
-            //}
-            if (type == Traversal::PreOrder) visitor(current->get_data());
-            if (current->get_left_son_ptr() == nullptr) {
-                visitor(std::nullopt);
-            }
-            else {
-                traverse_recursive(current->get_left_son(), type, visitor);
-            }
-            if (type == Traversal::InOrder) visitor(current->get_data());
-            if (current->get_right_son_ptr() == nullptr) {
-                visitor(std::nullopt);
-            }
-            else {
-                traverse_recursive(current->get_right_son(), type, visitor);
-            }
-            if (type == Traversal::PostOrder) visitor(current->get_data());
-        }
-        */
+
     public:
         Tree(T value) {
             root = std::make_unique<Node<T>>(nullptr, value);
@@ -247,29 +222,6 @@ class Tree {
             }
             return new_tree;
         }
-/*
-        std::string to_string(Traversal type) const {
-            std::ostringstream oss;
-            if (type == Traversal::LevelOrder) {
-                if (!root) return "# ";
-                Queue<Node<T>*> q;
-                q.Append(root.get());
-                
-                while (q.GetLength() != 0) {
-                    Node<T>* current = q.Pop();
-                    if (current) {
-                        oss << current->get_data() << " ";
-                        q.Append(current->get_left_son());
-                        q.Append(current->get_right_son());
-                    } else {
-                        oss << "# ";
-                    }
-                }
-            } else {
-                to_string_recursive(root.get(), type, oss);
-            }
-            return oss.str();
-        }*/
 
         bool contains_subtree(const Tree<T>& sub) const {
             if (!sub.root) return true;
@@ -297,47 +249,15 @@ class Tree {
                     }
                 }
             } else {
-                std::cout<<" 1 ";
                 traverse_recursive(root.get(), type, visitor);
             }
         }
 }; 
-/*
-template <typename U>
-class TreeSerializer {
-    private:
-        Tree<U>* tree;
-    public:
-        TreeSerializer(Tree<U>* tree): tree(tree) {}
 
-        std::string to_string(Traversal type) const {
-            std::ostringstream oss;
-            if (type == Traversal::LevelOrder) {
-                if (!root) return "# ";
-                Queue<Node<T>*> q;
-                q.Append(root.get());
-                
-                while (q.GetLength() != 0) {
-                    Node<T>* current = q.Pop();
-                    if (current) {
-                        oss << current->get_data() << " ";
-                        q.Append(current->get_left_son());
-                        q.Append(current->get_right_son());
-                    } else {
-                        oss << "# ";
-                    }
-                }
-            } else {
-                to_string_recursive(root.get(), type, oss);
-            }
-            return oss.str();
-        }
-};
-*/
 template <typename U>
 class TreeSerializer {
 private:
-    const Tree<U>* tree; // const, так как сериализация не должна модифицировать дерево
+    const Tree<U>* tree;
 
 public:
     explicit TreeSerializer(const Tree<U>* tree) : tree(tree) {}
