@@ -15,6 +15,7 @@ enum class Traversal {
 
 template <typename T>
 class Tree {
+    friend class TreeSerializer;
     private:
         template <typename t>
         class Node {
@@ -239,7 +240,33 @@ class Tree {
         }
 }; 
 
+template <typename U>
 class TreeSerializer {
     private:
+        Tree*<U> tree;
     public:
+        TreeSerializer(Tree*<U> tree): tree(tree) {}
+
+        std::string to_string(Traversal type) const {
+            std::ostringstream oss;
+            if (type == Traversal::LevelOrder) {
+                if (!root) return "# ";
+                Queue<Node<T>*> q;
+                q.Append(root.get());
+                
+                while (q.GetLength() != 0) {
+                    Node<T>* current = q.Pop();
+                    if (current) {
+                        oss << current->get_data() << " ";
+                        q.Append(current->get_left_son());
+                        q.Append(current->get_right_son());
+                    } else {
+                        oss << "# ";
+                    }
+                }
+            } else {
+                to_string_recursive(root.get(), type, oss);
+            }
+            return oss.str();
+        }
 };

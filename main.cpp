@@ -190,7 +190,7 @@ void use_tree() {
         }
     }
 }
-
+/*
 int main() {  
     int choosing;
     std::cout << "Enter a number: 1 - run tests, 2 - use tree, 3 - exit\n";
@@ -219,4 +219,12 @@ int main() {
     }
     
     return 0;
+}
+*/
+
+int main() {
+    Tree<int>* tree = new Tree<int>(5);
+    TreeSerializer<int> test_one(tree);
+    Traversal InOrder;
+    test_one.to_string(InOrder);
 }
