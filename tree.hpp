@@ -1,6 +1,6 @@
 #pragma once
-#include "node.hpp"
 #include <iostream>
+#include <memory>
 #include <string>
 #include <sstream>
 #include "dynamic_sequence.hpp"
@@ -16,27 +16,53 @@ enum class Traversal {
 template <typename T>
 class Tree {
     private:
+        template <typename t>
+        class Node {
+            private:
+                T data;
+                std::unique_ptr<Node<T>> left_son;
+                std::unique_ptr<Node<T>> right_son;
+            public:
+                Node(Node<T>* father_node, T new_data) 
+                : data(new_data), left_son(nullptr), right_son(nullptr) {} 
+                T get_data() const { return data; }
+                void set_data(T new_data) { data = new_data; }
+            
+                Node<T>* get_left_son() const { return left_son.get(); }
+                Node<T>* get_right_son() const { return right_son.get(); }
+
+                std::unique_ptr<Node<T>>& get_left_son_ptr() { return left_son; }
+                std::unique_ptr<Node<T>>& get_right_son_ptr() { return right_son; }
+            
+                void set_left_son(std::unique_ptr<Node<T>> son) { 
+                    left_son = std::move(son); 
+                }
+                void set_right_son(std::unique_ptr<Node<T>> son) { 
+                    right_son = std::move(son); 
+                }
+        };
+
         std::unique_ptr<Node<T>> root;
 
         Node<T>* find_min(Node<T>* current) const {
-            while (current && current->get_son_1()) {
-                current = current->get_son_1();
+            while (current && current->get_left_son()) {
+                current = current->get_left_son();
             }
             return current;
         }
 
         void insert_recursive(Node<T>* current, T value) {
             if (value < current->get_data()) {
-                if (!current->get_son_1()) {
-                    current->set_son_1(std::make_unique<Node<T>>(current, value));
+                if (!current->get_left_son()) {
+                    current->set_left_son(std::make_unique<Node<T>>(current, value));
                 } else {
-                    insert_recursive(current->get_son_1(), value);
+                    insert_recursive(current->get_left_son(), value);
                 }
             } else if (value > current->get_data()) {
-                if (!current->get_son_2()) {
-                    current->set_son_2(std::make_unique<Node<T>>(current, value));
+                if (!current->get_right_son()) {
+                    current->set_right_son(std::make_unique<Node<T>>(current, value));
                 } else {
-                    insert_recursive(current->get_son_2(), value);
+                    insert_recursive(current->get_right_son(), value);
                 }
             }
         }
@@ -44,24 +70,24 @@ class Tree {
         void delete_recursive(std::unique_ptr<Node<T>>& current, T value) {
             if (!current) return;
             if (value < current->get_data()) {
-                delete_recursive(current->get_son_1_ptr(), value);
+                delete_recursive(current->get_left_son_ptr(), value);
             } else if (value > current->get_data()) {
-                delete_recursive(current->get_son_2_ptr(), value);
+                delete_recursive(current->get_right_son_ptr(), value);
             } else {
-                Node<T>* original_father = current->get_father();
                 
-                if (!current->get_son_1() && !current->get_son_2()) {
+                if (!current->get_left_son() && !current->get_right_son()) {
                     current.reset();
-                } else if (!current->get_son_1()) {
-                    current = std::move(current->get_son_2_ptr());
-                    if (current) current->set_father(original_father);
-                } else if (!current->get_son_2()) {
-                    current = std::move(current->get_son_1_ptr());
-                    if (current) current->set_father(original_father);
-                } else {
-                    Node<T>* min_right = find_min(current->get_son_2());
+                } 
+                else if (!current->get_left_son()) {
+                    current = std::move(current->get_right_son_ptr());
+                } 
+                else if (!current->get_right_son()) {
+                    current = std::move(current->get_left_son_ptr());
+                } 
+                else {
+                    Node<T>* min_right = find_min(current->get_right_son());
                     current->set_data(min_right->get_data());
-                    delete_recursive(current->get_son_2_ptr(), min_right->get_data());
+                    delete_recursive(current->get_right_son_ptr(), min_right->get_data());
                 }
             }
         }
@@ -70,28 +96,10 @@ class Tree {
             if (!current) return false;
             if (current->get_data() == value) return true;
             if (value < current->get_data()) {
-                return search_recursive(current->get_son_1(), value);
+                return search_recursive(current->get_left_son(), value);
             } else {
-                return search_recursive(current->get_son_2(), value);
+                return search_recursive(current->get_right_son(), value);
             }
-        }
-
-        void collect_inorder(Node<T>* current, MutDynamicSequence<T>& elements) const {
-            if (!current) return;
-            collect_inorder(current->get_son_1(), elements);
-            elements.Append(current->get_data());
-            collect_inorder(current->get_son_2(), elements);
-        }
-
-        std::unique_ptr<Node<T>> build_balanced(MutDynamicSequence<T>& elements, int start, int end, Node<T>* father) {
-            if (start > end) return nullptr;
-            int mid = start + (end - start) / 2;
-            auto node = std::make_unique<Node<T>>(father, elements.Get(mid));
-            
-            node->set_son_1(build_balanced(elements, start, mid - 1, node.get()));
-            node->set_son_2(build_balanced(elements, mid + 1, end, node.get()));
-            
-            return node;
         }
 
         void to_string_recursive(Node<T>* current, Traversal type, std::ostringstream& oss) const {
@@ -100,9 +108,9 @@ class Tree {
                 return;
             }
             if (type == Traversal::PreOrder) oss << current->get_data() << " ";
-            to_string_recursive(current->get_son_1(), type, oss);
+            to_string_recursive(current->get_left_son(), type, oss);
             if (type == Traversal::InOrder) oss << current->get_data() << " ";
-            to_string_recursive(current->get_son_2(), type, oss);
+            to_string_recursive(current->get_right_son(), type, oss);
             if (type == Traversal::PostOrder) oss << current->get_data() << " ";
         }
 
@@ -110,15 +118,15 @@ class Tree {
             if (!n1 && !n2) return true;
             if (!n1 || !n2) return false;
             return (n1->get_data() == n2->get_data()) &&
-                is_identical(n1->get_son_1(), n2->get_son_1()) &&
-                is_identical(n1->get_son_2(), n2->get_son_2());
+                is_identical(n1->get_left_son(), n2->get_left_son()) &&
+                is_identical(n1->get_right_son(), n2->get_right_son());
         }
 
         bool is_subtree(Node<T>* main, Node<T>* sub) const {
             if (!sub) return true;
             if (!main) return false;
             if (is_identical(main, sub)) return true;
-            return is_subtree(main->get_son_1(), sub) || is_subtree(main->get_son_2(), sub);
+            return is_subtree(main->get_left_son(), sub) || is_subtree(main->get_right_son(), sub);
         }
 
     public:
@@ -138,12 +146,11 @@ class Tree {
             delete_recursive(root, value);
         }
 
-        bool search_if(T value) const {
+        bool search(T value) const {
             return search_recursive(root.get(), value);
         }
 
-        template <typename Func>
-        std::unique_ptr<Tree<T>> map(Func func) const {
+        std::unique_ptr<Tree<T>> map(T (*func)(T)) const {
             if (!root) return nullptr;
             std::unique_ptr<Tree<T>> new_tree = nullptr;
             Queue<Node<T>*> q;
@@ -159,14 +166,13 @@ class Tree {
                     new_tree->insert(mapped_value);
                 }
                 
-                if (current->get_son_1()) q.Append(current->get_son_1());
-                if (current->get_son_2()) q.Append(current->get_son_2());
+                if (current->get_left_son()) q.Append(current->get_left_son());
+                if (current->get_right_son()) q.Append(current->get_right_son());
             }
             return new_tree;
         }
 
-        template <typename Func>
-        T reduce(Func func, T initial) const {
+        T reduce(T (*func)(T, T), T initial) const {
             T result = initial;
             if (!root) return result;
             Queue<Node<T>*> q;
@@ -174,14 +180,13 @@ class Tree {
             while (q.GetLength() != 0) {
                 Node<T>* current = q.Pop();
                 result = func(result, current->get_data());
-                if (current->get_son_1()) q.Append(current->get_son_1());
-                if (current->get_son_2()) q.Append(current->get_son_2());
+                if (current->get_left_son()) q.Append(current->get_left_son());
+                if (current->get_right_son()) q.Append(current->get_right_son());
             }
             return result;
         }
 
-        template <typename Func>
-        std::unique_ptr<Tree<T>> where(Func predicate) const {
+        std::unique_ptr<Tree<T>> where(bool (*func)(T)) const {
             if (!root) return nullptr;
             std::unique_ptr<Tree<T>> new_tree = nullptr;
             Queue<Node<T>*> q;
@@ -190,7 +195,7 @@ class Tree {
             while (q.GetLength() != 0) {
                 Node<T>* current = q.Pop();
                 
-                if (predicate(current->get_data())) {
+                if (func(current->get_data())) {
                     if (!new_tree) {
                         new_tree = std::make_unique<Tree<T>>(current->get_data());
                     } else {
@@ -198,18 +203,10 @@ class Tree {
                     }
                 }
                 
-                if (current->get_son_1()) q.Append(current->get_son_1());
-                if (current->get_son_2()) q.Append(current->get_son_2());
+                if (current->get_left_son()) q.Append(current->get_left_son());
+                if (current->get_right_son()) q.Append(current->get_right_son());
             }
             return new_tree;
-        }
-
-        void balance() {
-            if (!root) return;
-            MutDynamicSequence<T> elements;
-            collect_inorder(root.get(), elements);
-            root.reset();
-            root = build_balanced(elements, 0, elements.GetLength() - 1, nullptr);
         }
 
         std::string to_string(Traversal type) const {
@@ -223,8 +220,8 @@ class Tree {
                     Node<T>* current = q.Pop();
                     if (current) {
                         oss << current->get_data() << " ";
-                        q.Append(current->get_son_1());
-                        q.Append(current->get_son_2());
+                        q.Append(current->get_left_son());
+                        q.Append(current->get_right_son());
                     } else {
                         oss << "# ";
                     }
@@ -241,3 +238,8 @@ class Tree {
             return is_subtree(root.get(), sub.root.get());
         }
 }; 
+
+class TreeSerializer {
+    private:
+    public:
+};

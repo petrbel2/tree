@@ -53,9 +53,8 @@ void use_tree() {
     std::cout << " [4] Map (multiply all by 2)\n";
     std::cout << " [5] Where (keep only even numbers)\n";
     std::cout << " [6] Reduce (sum all elements)\n";
-    std::cout << " [7] Balance tree\n";
-    std::cout << " [8] Save to string (by traversal)\n";
-    std::cout << " [9] Search subtree\n";
+    std::cout << " [7] Save to string (by traversal)\n";
+    std::cout << " [8] Search subtree\n";
     std::cout << " [0] Exit\n";
     std::cout << "----------------------------\n";
     
@@ -86,7 +85,7 @@ void use_tree() {
                 std::cout << "Value to search: ";
                 std::cin >> buffer;
                 try {
-                    if (tree->search_if(buffer)) {
+                    if (tree->search(buffer)) {
                         std::cout << "Found: " << buffer << "\n";
                     } else {
                         std::cout << "Not found: " << buffer << "\n";
@@ -129,15 +128,6 @@ void use_tree() {
                 
             case 7:
                 try {
-                    tree->balance();
-                    std::cout << "Tree balanced successfully.\n";
-                } catch (const std::exception& e) {
-                    std::cout << "Error: " << e.what() << "\n";
-                }
-                break;
-                
-            case 8:
-                try {
                     Traversal trav = choose_traversal();
                     std::string result = tree->to_string(trav);
                     std::cout << "Tree as string: " << result << "\n";
@@ -146,7 +136,7 @@ void use_tree() {
                 }
                 break;
                 
-            case 9:
+            case 8:
                 try {
                     int subtree_size;
                     std::cout << "Enter subtree size: ";
@@ -214,8 +204,7 @@ int main() {
         std::cout << "Running tests...\n";
         std::cout << "Queue tests passed: " << test_Queue() << "/3\n";
         std::cout << "DynamicSequence tests passed: " << test_array() << "/5\n";
-        std::cout << "Node tests passed: " << test_node() << "/5\n";
-        std::cout << "Tree tests passed: " << test_tree() << "/13\n";
+        std::cout << "Tree tests passed: " << test_tree() << "/12\n";
         speed_on_volumes(10000);
         speed_on_volumes(1000000);
     }
