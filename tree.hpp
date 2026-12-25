@@ -259,6 +259,10 @@ class TreeSerializer {
 private:
     const Tree<U>* tree;
 
+    bool check_string_validity(std::string to_check) {
+        
+    }
+
 public:
     explicit TreeSerializer(const Tree<U>* tree) : tree(tree) {}
 
@@ -276,4 +280,13 @@ public:
         
         return oss.str();
     }
+    /*
+    Tree<U>* deserialize(std::string serialized_tree, Traversal type) {
+        
+        if (serialized_tree == )    
+        if (type == Traversal::LevelOrder) {
+
+        }
+    }
+    */
 };
